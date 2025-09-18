@@ -188,6 +188,20 @@ http://localhost:1319/cosmos/bank/v1beta1/balances/{address}
 - Send 1K ACoin from bob to Alice (1 ACoin fee)
  acoind tx bank send {from} {to} 1000000000uacoin --fees 1000000uacoin --keyring-backend test --chain-id acoin-1 -y
 
+# Check validator
+
+acoind query staking validators 
+
+# Check staked balance
+
+acoind keys show node1 --bech val --keyring-backend test
+
+acoind query staking validator <valoper-address>
+
+# Check staking rewards
+
+acoind query distribution rewards <delegator-address>
+
 
 
 
