@@ -560,3 +560,47 @@ cyntiacoind tx ibc-transfer transfer transfer channel-0 \
 After balance
 natancoin14eztkklkglmgvqpu0uhycxmyzve99x66dpeqrv : 1884600000000 -> 1885600000000 (+1000 natancoin)
 cyntiacoin1lthd50p2cnsn7nptc42msjmhfs8geecvfm26e2 : 1886600000000 (unatancoin empty & - 4000 cyntiacoin for fee)
+
+
+Add new full node after chain running
+
+# Copy binary to new node
+
+# Initialize
+acoind init node3 --chain-id acoin-1
+
+# Copy genesis.json from other node to ~/.coinname/config/genesis.json
+
+# Set peers in config.toml
+persistent_peers = "id1@ip1:26656,id2@ip2:26656"
+
+# Start
+acoind start
+
+
+Adding a New Validator
+
+# Join as a full node
+
+# Create a wallet (keypair):
+	acoind keys add node3 --keyring-backend test
+
+# Fund the wallet with native tokens (from existing validators, faucet, or exchange if listed).
+
+# acoind query bank balances $(acoind keys show node3 -a)
+
+# Create validator transaction:
+acoind tx staking create-validator \
+  --amount 100000000uacoin \
+  --from node3 \
+  --pubkey $(acoind tendermint show-validator) \
+  --moniker “node3” \
+  --chain-id acoin-1 \
+  --commission-rate "0.10" \
+  --commission-max-rate "0.20" \
+  --commission-max-change-rate "0.01" \
+  --min-self-delegation "1" \
+  --gas auto --gas-adjustment 1.5 --fees 1000000uacoin
+
+# If the transaction succeeds → this node is now a validator!
+# It will show up in acoind query staking validators
