@@ -567,15 +567,42 @@ Add new full node after chain running
 # Copy binary to new node
 
 # Initialize
-acoind init node3 --chain-id acoin-1
+.\acoind.exe init node3 --chain-id acoin-1
 
 # Copy genesis.json from other node to ~/.coinname/config/genesis.json
 
 # Set peers in config.toml
 persistent_peers = "id1@ip1:26656,id2@ip2:26656"
 
+# Edit app.toml
+Set minimum-gas-prices = “5uacoin”
+
+[api]
+enable = true
+swagger = true
+address = "tcp://0.0.0.0:1319”
+
+[grpc]
+address = "localhost:9093”
+
+# Edit config.toml
+
+[rpc]
+laddr = "tcp://0.0.0.0:26661”
+pprof_laddr = "localhost:6063”
+
+[p2p]
+laddr = "tcp://0.0.0.0:26660”
+
+# Edit client.toml
+ node = "tcp://localhost:26661"
+
+New-NetFirewallRule -DisplayName "Allow Tendermint 26656" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 26656
+New-NetFirewallRule -DisplayName "Allow RPC 26657" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 26657
+
+
 # Start
-acoind start
+.\acoind.exe start
 
 
 Adding a New Validator
@@ -583,24 +610,36 @@ Adding a New Validator
 # Join as a full node
 
 # Create a wallet (keypair):
-	acoind keys add node3 --keyring-backend test
+	.\acoind.exe keys add node3 --keyring-backend test
 
 # Fund the wallet with native tokens (from existing validators, faucet, or exchange if listed).
+ acoind tx bank send {from} {to} 100000000000uacoin --fees 1000000uacoin --keyring-backend test --chain-id acoin-1 -y
+ acoind tx bank send acoin133rc32vyurw3fnjvsxrn75serse7jlg3j64kem acoin1s9j022kpuq02hd2d6l2k3ts4srs3tcccwm7wva 100000000000uacoin --fees 1000000uacoin --keyring-backend test --chain-id acoin-1 -y
 
-# acoind query bank balances $(acoind keys show node3 -a)
+# .\acoind.exe query bank balances $(acoind keys show node3 -a)
 
 # Create validator transaction:
-acoind tx staking create-validator \
-  --amount 100000000uacoin \
-  --from node3 \
-  --pubkey $(acoind tendermint show-validator) \
-  --moniker “node3” \
-  --chain-id acoin-1 \
-  --commission-rate "0.10" \
-  --commission-max-rate "0.20" \
-  --commission-max-change-rate "0.01" \
-  --min-self-delegation "1" \
-  --gas auto --gas-adjustment 1.5 --fees 1000000uacoin
+.\acoind.exe tendermint show-validator
+
+Create validator.json : 
+{
+  "pubkey": {
+    "@type": "/cosmos.crypto.ed25519.PubKey",
+    "key": "oWg2ISpLF405Jcm2vXV+2v4fnjodh6aafuIdeoW+rUw="
+  },
+  "amount": "1000000000uacoin",
+  "moniker": "node3",
+  "identity": "",
+  "website": "",
+  "security": "",
+  "details": "",
+  "commission-rate": "0.10",
+  "commission-max-rate": "0.20",
+  "commission-max-change-rate": "0.01",
+  "min-self-delegation": "1"
+}
+
+.\acoind.exe tx staking create-validator .\validator.json --chain-id acoin-1 --from node3 --keyring-backend test --gas auto --gas-adjustment 1.5 --fees 1500000uacoin -y
 
 # If the transaction succeeds → this node is now a validator!
 # It will show up in acoind query staking validators
